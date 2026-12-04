@@ -379,6 +379,7 @@ def main(argv):
                 False,
                 True,
             ),
+            "binaries_workflow": ("project/binariesworkflow", None, "", True),
             "binaries_tag_prefix": (
                 "project/binariestagprefix",
                 None,

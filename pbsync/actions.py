@@ -172,7 +172,7 @@ def pull_tagged_binaries(tag_prefix):
     tag = pbgh.get_binaries_tag(tag_prefix)
     if tag is None:
         pbtools.error_state(
-            f"No binaries release found for this commit. Please request help from {pbconfig.get('support_channel')}."
+            f"Could not pick binaries for this commit. If this keeps happening, please request help from {pbconfig.get('support_channel')}."
         )
 
     if pbconfig.get_user("project", "binaries_tag") == tag and os.path.isdir(

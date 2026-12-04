@@ -236,7 +236,50 @@ def get_binaries_tag(tag_prefix):
         return None
 
     released = set(proc.stdout.split())
+
+    proc = pbtools.run_with_combined_output(
+        [pbgit.get_git_executable(), "tag", "--points-at", "HEAD", "--list", f"{tag_prefix}*"]
+    )
+    head_tags = proc.stdout.split() if proc.returncode == 0 else []
+    if not head_tags:
+        pblog.error("This commit has no CL yet. Try again in a minute.")
+        return None
+
+    head_tag = head_tags[0]
+    if head_tag not in released:
+        if get_binaries_build_status(head_tag) in ("queued", "in_progress", "waiting", "requested", "pending"):
+            pblog.error(f"Binaries for {head_tag} are still building. Try again in a few minutes.")
+            return None
+        pblog.warning(
+            f"There are no binaries for {head_tag}. Using the newest earlier binaries, which may not match the code."
+        )
+
     return next((tag for tag in tags if tag in released), None)
+
+
+def get_binaries_build_status(tag):
+    workflow = pbconfig.get("binaries_workflow")
+    if not workflow:
+        return None
+    proc = pbtools.run_with_combined_output(
+        [
+            get_cli_executable(),
+            "run",
+            "list",
+            "--workflow",
+            workflow,
+            "--branch",
+            tag,
+            "--limit",
+            "1",
+            "--json",
+            "status",
+            "--jq",
+            ".[].status",
+        ],
+        env=get_token_env(),
+    )
+    return proc.stdout.strip() if proc.returncode == 0 else None
 
 
 def pull_binaries(version_number: str, pass_checksum=False):
