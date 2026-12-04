@@ -473,6 +473,8 @@ def clean_old_engine_installations(keep=1):
         )
         if source_dir is not None:
             engine_install_root = pbconfig.get_user(uev_user_config, "download_dir")
+            if engine_install_root is None:
+                return True
         elif is_source_install():
             return True
         if engine_install_root is not None and os.path.isdir(engine_install_root):
