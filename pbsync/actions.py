@@ -395,8 +395,9 @@ def pop_lfs_unlock_thread(fix_attr_thread):
 
 @register_action_pair(pop_func=pop_lfs_unlock_thread)
 def lfs_unlock_thread():
-    configured_branches = pbconfig.get("branches")
-    should_unlock_unmodified = pbgit.get_current_branch_name() in configured_branches
+    should_unlock_unmodified = pbgit.is_auto_synced_branch(
+        pbgit.get_current_branch_name()
+    )
     fix_attr_thread = threading.Thread(
         target=pbgit.fix_lfs_ro_attr, args=(should_unlock_unmodified,)
     )

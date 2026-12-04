@@ -650,7 +650,7 @@ def maintain_repo():
         branches = []
         if configured_branches:
             for branch in configured_branches:
-                if branch == current_branch:
+                if branch == current_branch or any(c in branch for c in "*?["):
                     continue
                 branches.append(branch)
             fetch_base.extend(branches)
@@ -696,8 +696,7 @@ def do_lfs_checkout(files):
 def resolve_conflicts_and_pull(retry_count=0, max_retries=1):
     branch_name = pbgit.get_current_branch_name()
     on_expected_branch = pbgit.is_on_expected_branch()
-    configured_branches = pbconfig.get("branches")
-    if not on_expected_branch and branch_name not in configured_branches:
+    if not on_expected_branch and not pbgit.is_auto_synced_branch(branch_name):
         pblog.info(f"Branch {branch_name} is not an auto-synced branch. Skipping pull.")
         return
 

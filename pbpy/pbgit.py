@@ -23,7 +23,14 @@ def get_current_branch_name():
 
 
 def compare_with_current_branch_name(compared_branch):
-    return get_current_branch_name() == compared_branch
+    return fnmatch.fnmatchcase(get_current_branch_name(), compared_branch)
+
+
+def is_auto_synced_branch(branch_name):
+    return any(
+        fnmatch.fnmatchcase(branch_name, branch)
+        for branch in pbconfig.get("branches") or []
+    )
 
 
 @lru_cache
