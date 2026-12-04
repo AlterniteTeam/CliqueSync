@@ -681,8 +681,10 @@ def get_ddc_gsuri(fallback=None):
 
 @lru_cache()
 def is_versionator_symbols_enabled():
+    default = str(pbconfig.get("default_symbols")).lower()
+    fallback = default == "true" if default in ("true", "false") else None
     symbols = pbconfig.get_user_config().getboolean(
-        uev_user_config, "symbols", fallback=True if pbconfig.get("is_ci") else None
+        uev_user_config, "symbols", fallback=True if pbconfig.get("is_ci") else fallback
     )
     if symbols is not None:
         return symbols

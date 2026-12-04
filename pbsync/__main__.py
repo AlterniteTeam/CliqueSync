@@ -398,6 +398,7 @@ def main(argv):
             "engine_type": ("versionator/enginetype", None, "ue5", True),
             "versioned_branch": ("versionator/versionedbranch", None, True, True),
             "cloud_storage": ("versionator/cloud_storage", None, "", True),
+            "default_symbols": ("versionator/symbols", None, "", True),
             "uses_longtail": ("versionator/uses_longtail", None, False, True),
             "git_instructions": (
                 "msg/git_instructions",
