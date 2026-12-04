@@ -168,8 +168,40 @@ def git_sync():
     return True
 
 
+def pull_tagged_binaries(tag_prefix):
+    tag = pbgh.get_binaries_tag(tag_prefix)
+    if tag is None:
+        pbtools.error_state(
+            f"No binaries release found for this commit. Please request help from {pbconfig.get('support_channel')}."
+        )
+
+    if pbconfig.get_user("project", "binaries_tag") == tag and os.path.isdir(
+        "Binaries"
+    ):
+        pblog.success(f"Binaries are up to date ({tag})")
+        return True
+
+    pblog.info(f"Pulling binaries for {tag}...")
+    ret = pbgh.pull_binaries(tag, pass_checksum=True)
+    if ret == 0:
+        pbconfig.get_user_config()["project"]["binaries_tag"] = tag
+        pblog.success(f"Binaries for {tag} were pulled successfully!")
+    elif ret < 0:
+        pbtools.error_state("Binaries pull failed, please view log for instructions.")
+    else:
+        pbtools.error_state(
+            f"An error occurred while pulling binaries. Please request help from {pbconfig.get('support_channel')} to resolve it, and please do not run UpdateProject until the issue is resolved.",
+            True,
+        )
+    return True
+
+
 @register_action()
 def pull_binaries():
+    tag_prefix = pbconfig.get("binaries_tag_prefix")
+    if tag_prefix:
+        return pull_tagged_binaries(tag_prefix)
+
     project_version = pbunreal.get_project_version()
     is_custom_version = pbunreal.is_using_custom_version()
     needs_binaries_pull = pbgh.is_pull_binaries_required()

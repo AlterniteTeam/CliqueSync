@@ -371,6 +371,12 @@ def main(argv):
                 "",
                 True,
             ),
+            "binaries_tag_prefix": (
+                "project/binariestagprefix",
+                None,
+                "",
+                True,
+            ),
             "git_provider": ("git/provider", None, "", True),
             "repo_folder": ("project/repo_folder", None, "default", True),
             "publish_publishers": ("publish/publisher", None, [], False),

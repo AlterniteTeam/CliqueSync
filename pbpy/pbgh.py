@@ -196,6 +196,49 @@ def is_pull_binaries_required():
     return not pbtools.compare_hash_all(checksum_json_path)
 
 
+def get_binaries_tag(tag_prefix):
+    user_version = pbunreal.get_user_version()
+    if user_version != "latest":
+        return user_version
+
+    proc = pbtools.run_with_combined_output(
+        [
+            pbgit.get_git_executable(),
+            "tag",
+            "--merged",
+            "HEAD",
+            "--list",
+            f"{tag_prefix}*",
+            "--sort=-version:refname",
+        ]
+    )
+    tags = proc.stdout.split() if proc.returncode == 0 else []
+    if not tags:
+        pblog.error(f"No {tag_prefix}* tags found on the current commit.")
+        return None
+
+    proc = pbtools.run_with_combined_output(
+        [
+            get_cli_executable(),
+            "release",
+            "list",
+            "--limit",
+            "100",
+            "--json",
+            "tagName",
+            "--jq",
+            ".[].tagName",
+        ],
+        env=get_token_env(),
+    )
+    if proc.returncode != 0:
+        pblog.error(f"Could not list releases: {proc.stdout}")
+        return None
+
+    released = set(proc.stdout.split())
+    return next((tag for tag in tags if tag in released), None)
+
+
 def pull_binaries(version_number: str, pass_checksum=False):
     cli_exec_path = get_cli_executable()
 
