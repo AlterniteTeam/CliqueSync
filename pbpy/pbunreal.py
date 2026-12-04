@@ -1057,7 +1057,7 @@ def download_engine(bundle_name: str, download_symbols: bool):
             ]
         )
         registered = register_engine(engine_id, root)
-        if registered or not check_ue_file_association():
+        if not check_ue_file_association():
             run_unreal_setup()
         if registered or not get_sln_path().exists():
             generate_project_files()
