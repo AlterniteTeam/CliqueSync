@@ -1202,6 +1202,10 @@ def download_engine(bundle_name: str, download_symbols: bool):
                 with open(build_version_path) as f:
                     build_version = json.load(f)
                     branch_version = build_version.get("BranchName")
+                    changelist = build_version.get("Changelist")
+                    if branch_version != get_engine_version_with_prefix() and changelist:
+                        version_prefix = get_engine_version_with_prefix().rsplit("-", 1)[0]
+                        branch_version = f"{version_prefix}-{changelist}"
 
             if branch_version:
                 pblog.info(
