@@ -410,9 +410,6 @@ def setup_config():
 
 @lru_cache()
 def get_credentials(repo_str=None):
-    gcm_bin = get_gcm_executable()
-    if gcm_bin is None:
-        return (None, None)
     if not repo_str:
         repo_str = pbtools.get_one_line_output(
             [get_git_executable(), "remote", "get-url", "origin"]
@@ -425,7 +422,11 @@ def get_credentials(repo_str=None):
         creds += f"username={repo_url.username}\n"
     creds += "\n"
 
-    proc = pbtools.run_with_stdin([*gcm_bin, "get"], input=creds)
+    git = get_git_executable()
+    no_prompt = {"GIT_TERMINAL_PROMPT": "0"}
+    proc = pbtools.run_with_stdin(
+        [git, "credential", "fill"], input=creds, env=no_prompt
+    )
 
     if proc.returncode != 0:
         return (None, None)
@@ -441,7 +442,9 @@ def get_credentials(repo_str=None):
 
     # force reauthentication
     if cred_dict.get("username") == "PersonalAccessToken":
-        proc = pbtools.run_with_stdin([*gcm_bin, "erase"], input=creds)
+        proc = pbtools.run_with_stdin(
+            [git, "credential", "reject"], input=creds, env=no_prompt
+        )
         check_remote_connection()
 
     return cred_dict.get("username"), cred_dict.get("password")
