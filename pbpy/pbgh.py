@@ -207,7 +207,9 @@ def pull_binaries(version_number: str, pass_checksum=False):
             pblog.error(f"Checksum json file not found at {checksum_json_path}")
             return 1
 
-    if not pbtools.compare_hash_single(binary_package_name, checksum_json_path):
+    if pass_checksum or not pbtools.compare_hash_single(
+        binary_package_name, checksum_json_path
+    ):
         cs = pbconfig.get("binaries_cloud_storage")
         if not cs and not os.path.isfile(cli_exec_path):
             pblog.error(f"CLI executable not found at {cli_exec_path}")
@@ -356,7 +358,9 @@ def pull_binaries(version_number: str, pass_checksum=False):
                 )
                 return 1
 
-        if not pbtools.compare_hash_single(binary_package_name, checksum_json_path):
+        if not pass_checksum and not pbtools.compare_hash_single(
+            binary_package_name, checksum_json_path
+        ):
             return 1
 
     pbunreal.ensure_ue_closed()
