@@ -1024,7 +1024,9 @@ def download_engine(bundle_name: str, download_symbols: bool):
         branch = pbtools.get_combined_output(
             [pbgit.get_git_executable(), "-C", str(root), "branch", "--show-current"]
         )
-        if pbconfig.get("versioned_branch"):
+        if pbconfig.get("engine_branch"):
+            base_branch = pbconfig.get("engine_branch")
+        elif pbconfig.get("versioned_branch"):
             # todo: checkout version based on uproject
             base_branch = get_engine_prefix()
         else:

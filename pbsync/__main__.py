@@ -397,6 +397,7 @@ def main(argv):
             "engine_prefix": ("versionator/engineprefix", None, "", True),
             "engine_type": ("versionator/enginetype", None, "ue5", True),
             "versioned_branch": ("versionator/versionedbranch", None, True, True),
+            "engine_branch": ("versionator/enginebranch", None, "", True),
             "cloud_storage": ("versionator/cloud_storage", None, "", True),
             "default_symbols": ("versionator/symbols", None, "", True),
             "uses_longtail": ("versionator/uses_longtail", None, False, True),
