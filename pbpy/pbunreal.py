@@ -919,6 +919,7 @@ def register_engine(version, path):
             is_target_version = key == version
             if is_target_version and target_path == value:
                 is_target_registered = True
+                continue
             # clear out if:
             # 1) if we do have a version match, but the path is different, OR
             # 2) if we have this path under a different version
