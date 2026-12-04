@@ -73,15 +73,15 @@ def get_token_env(repo=None):
 def get_cli_executable(git_url=None):
     provider = get_git_provider(git_url)
     if provider == "github":
-        return pbinfo.format_repo_folder(
-            pbtools.get_executable_filepath(gh_executable_path)
-        )
+        bundled, name = gh_executable_path, "gh"
     elif provider == "gitlab":
-        return pbinfo.format_repo_folder(
-            pbtools.get_executable_filepath(glab_executable_path)
-        )
+        bundled, name = glab_executable_path, "glab"
     else:
         return None
+    bundled = pbinfo.format_repo_folder(pbtools.get_executable_filepath(bundled))
+    if os.path.isfile(bundled):
+        return bundled
+    return shutil.which(name) or bundled
 
 
 def download_release_file(
