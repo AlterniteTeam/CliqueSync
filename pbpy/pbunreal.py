@@ -1124,6 +1124,10 @@ def download_engine(bundle_name: str, download_symbols: bool):
                         23 if legacy_archives else 0 if is_upgrade else 17
                     )  # archive
 
+                install_size_gb = str(pbconfig.get("engine_install_size_gb"))
+                if install_size_gb.isdigit() and not legacy_archives and not is_upgrade:
+                    required_free_gb = int(install_size_gb)
+
                 required_free_space = required_free_gb * gb_multiplier
 
                 total, used, free = disk_usage(root)
