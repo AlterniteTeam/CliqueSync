@@ -83,6 +83,8 @@ def sync_handler(sync_val: str):
         sync_workflow.append(actions.lfs_unlock_thread)
 
         binaries_mode = pbgit.get_binaries_mode()
+        if pbconfig.get("stamp_engine_version") and binaries_mode in ("build", "local"):
+            sync_workflow.append(actions.stamp_engine_version)
         if binaries_mode == "build":
             sync_workflow.append(actions.build_local)
 
@@ -369,6 +371,12 @@ def main(argv):
                 "project/binaries_cloud_storage",
                 None,
                 "",
+                True,
+            ),
+            "stamp_engine_version": (
+                "project/stampengineversion",
+                None,
+                False,
                 True,
             ),
             "binaries_tag_prefix": (

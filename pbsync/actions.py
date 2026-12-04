@@ -440,6 +440,33 @@ def download_engine():
 
 
 @register_action()
+def stamp_engine_version():
+    engine = pbunreal.get_engine_base_path()
+    if engine is None or not (engine / ".git").exists():
+        return True
+
+    pbtools.run_with_combined_output(
+        [pbgit.get_git_executable(), "-C", str(engine), "fetch", "-q", "--tags", "origin"]
+    )
+    uat = engine / "Engine/Build/BatchFiles" / (
+        "RunUAT.bat" if os.name == "nt" else "RunUAT.sh"
+    )
+    proc = pbtools.run_with_combined_output(
+        [
+            str(uat),
+            "UpdateLocalVersion",
+            "-Promoted=0",
+            f"-project={pbunreal.get_uproject_path().resolve()}",
+        ]
+    )
+    if proc.returncode == 0:
+        pblog.info("Engine version updated")
+    else:
+        pblog.warning(f"Could not update the engine version:\n{proc.stdout}")
+    return True
+
+
+@register_action()
 def build_local():
     pbunreal.generate_project_files()
     pbunreal.build_source(for_distribution=False)
