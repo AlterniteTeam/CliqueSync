@@ -723,9 +723,27 @@ def get_bundle_verification_file(bundle_name):
 
 
 @lru_cache()
+def get_registered_engine_path() -> Path | None:
+    if os.name != "nt":
+        return None
+    import winreg
+
+    try:
+        with winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER, r"Software\Epic Games\Unreal Engine\Builds"
+        ) as key:
+            path, _ = winreg.QueryValueEx(key, get_engine_association())
+            return Path(path)
+    except OSError:
+        return None
+
+
 def get_engine_base_path() -> Path | None:
     root = get_engine_install_root()
     if root is None:
+        registered = get_registered_engine_path()
+        if registered is not None:
+            return registered
         installed_path = Path(
             "C:\\ProgramData\\Epic\\UnrealEngineLauncher\\LauncherInstalled.dat"
         )
