@@ -247,7 +247,8 @@ def pull_binaries():
 @register_action()
 def tidy_binaries():
     symbols_needed = pbunreal.is_versionator_symbols_enabled()
-    pbunreal.clean_binaries_folder(not symbols_needed)
+    builds_locally = pbgit.get_binaries_mode() in ("local", "build")
+    pbunreal.clean_binaries_folder(not symbols_needed and not builds_locally)
     return True
 
 
